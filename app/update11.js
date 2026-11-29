@@ -210,6 +210,10 @@ Object.assign(spell,{
 for(const n of ['diner','the','soeur','soeurs','coeur','coeurs','quelquesfois','interresting','meilleurment','presqu','prefere','meme','memes','reconaitre','ensuit','quelquesfois','reves'])delete spell[n];
 const pluralExceptions={journal:'journaux',travail:'travaux',cheval:'chevaux',animal:'animaux',hôtel:'hôtels',eau:'eaux',bateau:'bateaux',château:'châteaux',gâteau:'gâteaux',cadeau:'cadeaux',bijou:'bijoux',jeu:'jeux',morceau:'morceaux',tableau:'tableaux',rideau:'rideaux',chapeau:'chapeaux',bureau:'bureaux',pneu:'pneus',bleu:'bleus',feu:'feux',festival:'festivals',bal:'bals',carnaval:'carnavals'};
 const pluralOf=n=>pluralExceptions[n]||(/[sxz]$/.test(n)?n:n+'s');
+// Additional everyday vocabulary, deliberately omit ambiguous-gender words.
+for(const n of 'chat appartement bureau bâtiment exercice devoir entretien résultat projet rendez-vous sujet verbe article accent sandwich biscuit ordinateur médicament médecin'.split(' '))if(!nouns[n]&&n!=='médecin')nouns[n]='m';
+for(const n of 'classe leçon question réponse phrase histoire activité réunion conférence entreprise équipe famille voisine amie pause salade soupe lentille faute décision permission explication habitude matière langue prononciation'.split(' '))if(!nouns[n])nouns[n]='f';
+for(const n of ['amie','famille','équipe','classe']){ /* known feminine nouns, not used for collective-person inference */ }
 const nounForms=new Map();for(const [n,g] of Object.entries(nouns)){if(g.length!==1)continue;nounForms.set(n,{n,g,p:false});if(pluralOf(n)!==n)nounForms.set(pluralOf(n),{n,g,p:true});}
 const adjectiveRows=`petit petite petits petites|grand grande grands grandes|bon bonne bons bonnes|mauvais mauvaise mauvais mauvaises|beau belle beaux belles|nouveau nouvelle nouveaux nouvelles|vieux vieille vieux vieilles|long longue longs longues|court courte courts courtes|heureux heureuse heureux heureuses|malheureux malheureuse malheureux malheureuses|fatigué fatiguée fatigués fatiguées|content contente contents contentes|triste triste tristes tristes|joli jolie jolis jolies|intéressant intéressante intéressants intéressantes|important importante importants importantes|différent différente différents différentes|difficile difficile difficiles difficiles|facile facile faciles faciles|simple simple simples simples|rapide rapide rapides rapides|lent lente lents lentes|propre propre propres propres|sale sale sales sales|chaud chaude chauds chaudes|froid froide froids froides|cher chère chers chères|ancien ancienne anciens anciennes|jeune jeune jeunes jeunes|gentil gentille gentils gentilles|méchant méchante méchants méchantes|blanc blanche blancs blanches|noir noire noirs noires|vert verte verts vertes|bleu bleue bleus bleues|rouge rouge rouges rouges|gris grise gris grises|français française français françaises|anglais anglaise anglais anglaises|canadien canadienne canadiens canadiennes|indien indienne indiens indiennes|italien italienne italiens italiennes|espagnol espagnole espagnols espagnoles|allemand allemande allemands allemandes|sérieux sérieuse sérieux sérieuses|nerveux nerveuse nerveux nerveuses|sportif sportive sportifs sportives|actif active actifs actives|créatif créative créatifs créatives|ouvert ouverte ouverts ouvertes|fermé fermée fermés fermées|plein pleine pleins pleines|vide vide vides vides|prêt prête prêts prêtes|seul seule seuls seules|certain certaine certains certaines|sûr sûre sûrs sûres|fier fière fiers fières|curieux curieuse curieux curieuses|patient patiente patients patientes|impatient impatiente impatients impatientes|excellent excellente excellents excellentes|parfait parfaite parfaits parfaites|normal normale normaux normales|local locale locaux locales|national nationale nationaux nationales|original originale originaux originales|principal principale principaux principales|égal égale égaux égales|final finale finals finales|spécial spéciale spéciaux spéciales|complet complète complets complètes|secret secrète secrets secrètes|discret discrète discrets discrètes|fou folle fous folles|doux douce doux douces|frais fraîche frais fraîches|sec sèche secs sèches|épais épaisse épais épaisses|mince mince minces minces|large large larges larges|étroit étroite étroits étroites|profond profonde profonds profondes|léger légère légers légères|lourd lourde lourds lourdes|gratuit gratuite gratuits gratuites|moderne moderne modernes modernes|populaire populaire populaires populaires|possible possible possibles possibles|utile utile utiles utiles|célèbre célèbre célèbres célèbres|calme calme calmes calmes|agréable agréable agréables agréables|poli polie polis polies|timide timide timides timides|honnête honnête honnêtes honnêtes|intelligent intelligente intelligents intelligentes|nouvel nouvelle nouveaux nouvelles|bel belle beaux belles|vieil vieille vieux vieilles`.split('|').map(s=>s.split(' '));
 // Merge participles only for known, ordinary agreement patterns.
@@ -222,6 +226,10 @@ const adjIndex=new Map();for(const row of adjectiveRows){for(const w of new Set(
 const futureIrregular={être:'ser',avoir:'aur',aller:'ir',faire:'fer',venir:'viendr',revenir:'reviendr',devenir:'deviendr',tenir:'tiendr',obtenir:'obtiendr',pouvoir:'pourr',vouloir:'voudr',devoir:'devr',savoir:'saur',voir:'verr',recevoir:'recevr',courir:'courr',mourir:'mourr',envoyer:'enverr',acheter:'achèter',appeler:'appeller',lever:'lèver',amener:'amèner',valoir:'vaudr',cueillir:'cueiller'};
  for(const v of ['réveiller','habiller','promener','reposer','coucher','doucher','amuser','dépêcher'])if(!verbs[v]){if(v==='promener')verbs[v]='promène promènes promène promenons promenez promènent'.split(' ');else verbs[v]=['e','es','e','ons','ez','ent'].map(e=>v.slice(0,-2)+e);}
 
+// Regular verbs missing from the first dictionary; form tables derived before indexing.
+for(const v of 'décider éviter hésiter arrêter assister participer accepter annuler améliorer apprécier développer étudier fonctionner indiquer interpréter noter observer pratiquer préparer réaliser respecter réviser signifier supprimer téléphoner vérifier'.split(' ')){
+ if(verbs[v])continue;const stem=v.slice(0,-2);verbs[v]=['e','es','e','ons','ez','ent'].map(e=>stem+e);participles[v]=stem+'é';
+}
 const tenseIndex=new Map(),allFinite=new Map();
 function addTense(v,name,fr,fs){for(const w of new Set(fs)){if(!tenseIndex.has(w))tenseIndex.set(w,[]);tenseIndex.get(w).push({v,name,fr,fs});if(!allFinite.has(w))allFinite.set(w,new Set());allFinite.get(w).add(v);}}
 for(const [v,fs] of Object.entries(verbs)){
@@ -360,11 +368,12 @@ function check(text){
  const wordRE='[\\p{L}\\p{M}]+';
  const nominalSubject='(?:le|la|les|un|une|des|mon|ma|mes|ton|ta|tes|son|sa|ses|notre|nos|votre|vos|leur|leurs|ce|cet|cette|ces)[ \\t]+('+wordRE+')';
  const plurDet=new Set(['les','des','mes','tes','ses','nos','vos','leurs','ces']);
+ const numberNoun=w=>{w=accents(w);if(['enfant','élève','collègue','camarade','artiste','journaliste','dentiste','touriste','médecin','personne','gens'].includes(w))return {p:w==='gens'};if(['enfants','élèves','collègues','camarades','artistes','journalistes','dentistes','touristes','médecins','personnes','parents','étudiants','étudiantes','amis','amies'].includes(w))return {p:true};return nounForms.get(w)};
  const finiteFor=(w,i)=>{const entries=tenseIndex.get(accents(w))||[];if(entries.some(a=>a.fs[i]===accents(w)))return null;const opts=[...new Set(entries.map(a=>a.fs[i]))];if(opts.length===1)return opts[0];if(!entries.length&&verbs[accents(w)])return verbs[accents(w)][i];return null};
  const wordIsNoun=w=>nounForms.has(accents(w))||adjIndex.has(accents(w));
  // A noun phrase can be a subject, too. Restrict to simple clause-initial noun phrases.
  find(left+'('+nominalSubject+')[ \\t]+('+wordRE+')'+right,m=>{
-  if(!clauseStart(m))return;const n=nounForms.get(accents(m[2]));if(!n)return;
+  if(!clauseStart(m))return;const n=numberNoun(m[2]);if(!n)return;
   const d=accents(m[1].split(/\s+/)[0]);if(n.p!==plurDet.has(d))return;
   const w=accents(m[3]);if(wordIsNoun(w)||/^\s*[-–]/.test(following(m)))return;
   const wanted=finiteFor(w,n.p?5:2);
@@ -372,8 +381,8 @@ function check(text){
  });
  // Coordinated noun subjects and first-person combinations.
  find(left+'('+nominalSubject+')[ \\t]+et[ \\t]+('+nominalSubject+'|moi|toi)[ \\t]+('+wordRE+')'+right,m=>{
-  if(!clauseStart(m)||!nounForms.has(accents(m[2])))return;
-  const second=accents(m[3]);if(second!=='moi'&&second!=='toi'&&!nounForms.has(accents(m[4]||'')))return;
+  if(!clauseStart(m)||!numberNoun(m[2]))return;
+  const second=accents(m[3]);if(second!=='moi'&&second!=='toi'&&!numberNoun(m[4]||''))return;
   const w=accents(m[5]);if(wordIsNoun(w))return;const wanted=finiteFor(w,second==='moi'?3:second==='toi'?4:5);
   if(wanted&&wanted!==w)exact(m,5,[wanted],'syntax','Two coordinated subjects normally require a plural verb; moi takes first-person plural and toi takes second-person plural.','Deux sujets coordonnés demandent généralement un verbe au pluriel ; moi impose nous et toi impose vous.','clause:coordination',8);
  });
@@ -449,11 +458,49 @@ function check(text){
  ["(je|tu|il|elle|on|nous|vous|ils|elles)[ \\t]+(cherche|cherches|cherchons|cherchez|cherchent)[ \\t]+pour[ \\t]+(un emploi|un travail|une solution)",m=>m[1]+' '+m[2]+' '+m[3],'Chercher takes a direct object when looking for something.','Chercher prend un complément direct lorsqu’on cherche quelque chose.','search']
  ];
  for(const [pattern,to,en,fr,id,category] of constructions)find(left+pattern+right,m=>{
-  if(id==='midnight'&&!clauseStart(m))return;
+  if(id==='midnight'&&(!clauseStart(m)||!/^\s*,?\s+(?:je|tu|il|elle|on|nous|vous|ils|elles|j[’'])\b/iu.test(following(m))))return;
   if(id==='temperature')return; // valid literal/figurative meanings; do not force a rewrite.
   const wanted=to(m);if(accents(wanted)===accents(m[0]))return;
   whole(m,[wanted],category||'syntax',en,fr,'clause:'+id,8);
  });
+
+ // Missing elision with an unambiguous verb form; avoid proper names and aspirated h.
+ find(left+"je[ \\t]+("+wordRE+")"+right,m=>{
+  const w=accents(m[1]),fs=tenseIndex.get(w)||[];if(!/^[aeiouéèêàâîïôùûüœ]/i.test(w)||!fs.some(t=>t.fs[0]===w)||wordIsNoun(w)||/^\s*[-–]/.test(following(m)))return;
+  whole(m,["j’"+m[1]],'syntax','Je becomes j’ before a vowel.','Je devient j’ devant une voyelle.','clause:je-elision',6);
+ });
+ // Reflexive compound tenses: the infinitive must become a past participle.
+ find(left+"(je|tu|il|elle|on|nous|vous|ils|elles)[ \\t]+(me|te|se|nous|vous|m[’']|t[’']|s[’'])[ \\t]*("+etreForms+")[ \\t]+("+wordRE+")"+right,m=>{
+  const subject=accents(m[1]),v=accents(m[4]),r=accents(m[2]).replace(/[’']/,'e');
+  if(r!==reflexive[subject]||!safeSubject(m,subject)||!reflVerbs.has(v)||!participles[v]||accents(m[3])!==verbs['être'][people[subject]])return;
+  const p=participles[v];
+  // Se laver + an explicit body-part object does not agree with the reflexive pronoun.
+  const bodyPart=/^\s+(?:les|la|le|l[’'])\s*(?:mains?|dents?|cheveux|visage|pieds?|bras|tête)\b/iu.test(following(m));
+  const opts=bodyPart?[p]:genderIndices(subject).map(i=>ppForms(p)[i]);
+  exact(m,4,opts,'syntax','In a reflexive compound tense, use the past participle. Agreement depends on the direct object and subject.','Dans un temps composé pronominal, employez le participe passé. L’accord dépend du complément direct et du sujet.','clause:reflexive-infinitive',8);
+ });
+ // Être + infinitive for unambiguous intransitive motion verbs.
+ find(left+"(je|tu|il|elle|on|nous|vous|ils|elles)[ \\t]+("+etreForms+")[ \\t]+("+wordRE+")"+right,m=>{
+  const subject=accents(m[1]),v=accents(m[3]);if(!safeSubject(m,subject)||!etreOnly.has(v)||!participles[v]||accents(m[2])!==verbs['être'][people[subject]])return;
+  exact(m,3,genderIndices(subject).map(i=>ppForms(participles[v])[i]),'syntax','For this compound tense, être is followed by the past participle, not the infinitive.','Pour ce temps composé, être est suivi du participe passé, et non de l’infinitif.','clause:etre-infinitive',8);
+ });
+ // Non-pronominal auxiliary mistakes for recognized participles of intransitive verbs.
+ find(left+subjectRE+"[ \\t]*("+avoirForms+")[ \\t]+("+wordRE+")"+right,m=>{
+  const subject=accents(m[1]).startsWith('j')?'je':accents(m[1]),w=accents(m[3]),i=people[subject];if(!safeSubject(m,subject)||accents(m[2])!==verbs.avoir[i]||wordIsNoun(w))return;
+  const vs=[...etreOnly].filter(v=>participles[v]&&ppForms(participles[v]).includes(w));if(vs.length!==1)return;
+  const opts=genderIndices(subject).map(k=>subject+' '+verbs['être'][i]+' '+ppForms(participles[vs[0]])[k]);
+  whole(m,opts,'syntax','This intransitive verb uses être in the passé composé. Choose the participle agreement that fits the subject.','Ce verbe intransitif prend être au passé composé. Choisissez l’accord adapté au sujet.','clause:wrong-aux',8);
+ });
+ // A second conjugated verb after de/à in a tightly scoped verb complement is an infinitive.
+ for(const [v,prep] of government){if(!prep||!verbs[v]||['continuer','penser','chercher','arriver'].includes(v))continue;
+  const fs=[...new Set([...verbs[v],participles[v]].filter(Boolean))].map(esc).join('|');
+  const p=prep==='de'?"(?:de[ \\t]+|d[’'])":"à[ \\t]+";
+  find(left+'('+fs+')[ \\t]+'+p+'('+wordRE+')'+right,m=>{
+   const w=accents(m[2]);if(verbs[w]||wordIsNoun(w))return;const vv=allFinite.get(w);if(!vv||vv.size!==1)return;const want=[...vv][0];if(!verbs[want])return;
+   exact(m,2,[want],'syntax','After '+v+' '+prep+', use the infinitive of the next verb.','Après '+v+' '+prep+', employez l’infinitif du verbe suivant.','clause:complement-infinitive',7);
+  });
+ }
+
  // Yesterday + demain, etc. can express complex narrative time: never force a tense from a time adverb.
  // Keep clearly ambiguous cases for the author's judgement, not automatic replacement.
 
