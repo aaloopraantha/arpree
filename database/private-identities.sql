@@ -117,7 +117,13 @@ returns void language sql security invoker set search_path='' as $$
 $$;
 revoke all on function public.save_journal_settings(text,text,text,text,boolean,boolean,boolean,boolean,boolean,boolean,boolean) from public,anon;
 grant execute on function public.save_journal_settings(text,text,text,text,boolean,boolean,boolean,boolean,boolean,boolean,boolean) to authenticated;
--- Site-specific owner reservations are populated privately during deployment.
+
+-- Reserve the existing owner's public account handle permanently.
+-- Additional personal-name variants are inserted privately by the operator.
+insert into arpree_internal.reserved_names(name_key,owner_id)
+select name_key,user_id from public.journal_private_names
+where name_key='aaloopraantha';
+
 notify pgrst,'reload schema';
 
    or exists(select 1 from arpree_internal.reserved_names r where r.name_key=canonical and r.owner_id is distinct from uid)
