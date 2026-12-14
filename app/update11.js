@@ -618,6 +618,8 @@ const contextualCopy={
  noissues:['The contextual review found no specific issues. AI can still miss mistakes.','La révision contextuelle n’a relevé aucune erreur précise. L’IA peut néanmoins se tromper.'],
  sign_in:['Sign in to use contextual AI review. Basic review is still available.','Connectez-vous pour utiliser la révision par IA. La révision de base reste disponible.'],
  rate_limit:['Review limit reached. Try again later or use basic review.','Limite de révision atteinte. Réessayez plus tard ou utilisez la révision de base.'],
+ gateway_auth:['AI service authentication is unavailable. Your draft is unchanged. Basic review is available.','L’authentification du service d’IA est indisponible. Votre brouillon est inchangé. La révision de base reste disponible.'],
+ gateway_credits:['AI service credits are unavailable. Your draft is unchanged. Basic review is available.','Les crédits du service d’IA sont indisponibles. Votre brouillon est inchangé. La révision de base reste disponible.'],
  too_long:['Use a journal of at most 5,000 characters and 60 sentences.','Limitez le journal à 5 000 caractères et 60 phrases.'],
  unavailable:['Contextual review could not be completed. Your text has not been changed. Try again or use basic review.','La révision contextuelle a échoué. Votre texte n’a pas été modifié. Réessayez ou utilisez la révision de base.'],
  disclaimer:['AI suggestions can be wrong. Keep your intended meaning and choose only corrections you understand.','Les suggestions de l’IA peuvent être erronées. Préservez votre intention et choisissez uniquement les corrections comprises.']
